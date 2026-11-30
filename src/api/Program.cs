@@ -35,13 +35,11 @@ JsonSerializerOptions options = new()
 
 var appInsightsConnectionString = builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"];
 builder.Logging.AddAzureWebAppDiagnostics();
-builder.Logging.AddApplicationInsights();
-builder.Services.AddApplicationInsightsTelemetry(
-    options =>
-    {
-        options.EnableAdaptiveSampling = false; // when enabled, some logs and telemetry is dropped which causes inaccurate audit logs
-    }
-);
+builder.Services.AddApplicationInsightsTelemetry(options =>
+{
+    options.ConnectionString = appInsightsConnectionString;
+    options.SamplingRatio = 1.0f; // Set to 1.0 to capture all telemetry data
+});
 
 builder.Services.AddSingleton(_ => new CosmosClient(builder.Configuration["AZURE_COSMOS_ENDPOINT"], credential,
     new CosmosClientOptions

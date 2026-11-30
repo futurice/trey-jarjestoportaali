@@ -15,6 +15,7 @@ if (config.env !== "development") {
   Sentry.init({
     dsn: config.sentry.dsn,
     integrations: [
+      Sentry.consoleLoggingIntegration({ levels: ["log", "warn", "error"] }),
       Sentry.feedbackAsyncIntegration({
         showBranding: false,
         colorScheme: "system",

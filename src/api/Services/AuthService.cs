@@ -111,7 +111,7 @@ internal sealed class AuthService : IAuthService
                 { "trey_role", userRole.ToString() ?? (request.OrganizationId != null ? TreyRole.Organization.ToString() : TreyRole.None.ToString()) }
             }
         };
-        var session = await supabaseClient.Auth.SignUp(request.Email, userPassword, treyOptions);
+        var session = await supabaseClient.Auth.SignUpAsync(Constants.SignUpType.Email, request.Email, userPassword, treyOptions);
         if (session?.User == null || session.User.Id == null)
         {
             Console.WriteLine($"Error: Failed to create user {request.Email}");

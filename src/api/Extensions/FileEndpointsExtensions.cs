@@ -87,7 +87,7 @@ public static class FileEndpointsExtensions
         logger.LogDebug("Getting file {id} from {container}", id, service);
         var user = await auth.GetUserFromContext(context);
         // Explicitly parse organization ID from id (expected format: "orgId/fileName")
-        string organizationId = null;
+        string organizationId = "";
         if (!string.IsNullOrEmpty(id))
         {
             var separatorIndex = id.IndexOfAny(new[] { '/', '\\' });

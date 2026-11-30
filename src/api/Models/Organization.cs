@@ -38,15 +38,15 @@ public class Organization
   public Category? Category { get; set; }
   public string? Website { get; set; }
   public required string Name { get; set; }
-  public string? ShortName { get; set; }
+  public required string ShortName { get; set; }
   public int? FoundingYear { get; set; }
-  public required TimeRange OperatingPeriod { get; set; }
+  public TimeRange? OperatingPeriod { get; set; }
   public required string Email { get; set; }
-  public required Person Chairperson { get; set; }
+  public Person? Chairperson { get; set; }
   public List<Person>? Boardmembers { get; set; }
   public List<Person>? SignatureRightsOwners { get; set; }
   public Person? IntraRightsOwner { get; set; }
-  public int MemberCount { get; set; }
+  public int? MemberCount { get; set; }
   public int? TreyMemberCount { get; set; }
   public string? IBAN { get; set; }
   public List<string>? ReservationRightsEmails { get; set; }

@@ -10,7 +10,7 @@ import {
   CalendarMonth,
   Business,
   Shield,
-  MailOutline,
+  MailOutlined,
   ArrowDropDownSharp,
   ArrowBack,
   AttachFile,
@@ -319,7 +319,7 @@ export const OrganizationPage = () => {
               label={t("organization.tabs.permissions")}
             />
             <Tab
-              icon={<MailOutline />}
+              icon={<MailOutlined />}
               iconPosition="start"
               label={t("organization.tabs.communications")}
             />

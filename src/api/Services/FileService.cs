@@ -101,6 +101,8 @@ internal sealed class FileService(BlobContainerClient containerClient, BlobServi
             var results = new List<BlobFile>();
             await foreach (var blob in containerClient.GetBlobsAsync(
                    traits: BlobTraits.Metadata,
+                   states: BlobStates.None,
+                   prefix: null,
                    cancellationToken: cancellationToken))
             {
                 var sasUri = await CreateSasUri(blob.Name);
@@ -126,6 +128,8 @@ internal sealed class FileService(BlobContainerClient containerClient, BlobServi
             // Ensure metadata is included
             await foreach (var blob in containerClient.GetBlobsAsync(
                             traits: BlobTraits.Metadata,
+                            states: BlobStates.None,
+                            prefix: null,
                             cancellationToken: cancellationToken))
             {
                 if (blob.Metadata.TryGetValue("organizationId", out var orgIdString)
@@ -227,9 +231,10 @@ internal sealed class FileService(BlobContainerClient containerClient, BlobServi
     private async Task<Uri> CreateSasUri(string filename)
     {
         var userDelegationKey =
-            await serviceClient.GetUserDelegationKeyAsync(
-                DateTimeOffset.UtcNow,
-                DateTimeOffset.UtcNow.AddDays(1));
+            await serviceClient.GetUserDelegationKeyAsync(new BlobGetUserDelegationKeyOptions(expiresOn: DateTimeOffset.UtcNow.AddDays(1))
+            {
+                StartsOn = DateTimeOffset.UtcNow
+            }, cancellationToken: default);
 
         var blobClient = serviceClient
             .GetBlobContainerClient(containerClient.Name)

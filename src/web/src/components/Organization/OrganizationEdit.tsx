@@ -10,7 +10,7 @@ import {
   Person as PersonIcon,
   Business,
   Shield,
-  MailOutline,
+  MailOutlined,
 } from "@mui/icons-material"
 import {
   Box,
@@ -450,7 +450,9 @@ export function OrganizationEdit() {
                     start: e.target.value ? new Date(e.target.value).toISOString() : undefined,
                   })
                 }
-                InputLabelProps={{ shrink: true }}
+                slotProps={{
+                  inputLabel: { shrink: true }
+                }}
               />
             </Grid>
             <Grid size={{ xs: 12, md: 6 }}>
@@ -467,7 +469,9 @@ export function OrganizationEdit() {
                     end: e.target.value ? new Date(e.target.value).toISOString() : undefined,
                   })
                 }
-                InputLabelProps={{ shrink: true }}
+                slotProps={{
+                  inputLabel: { shrink: true }
+                }}
               />
             </Grid>
           </Grid>
@@ -992,7 +996,7 @@ export function OrganizationEdit() {
               }}
             >
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <MailOutline />
+                <MailOutlined />
                 <Typography variant="h6">{t("organization.tabs.communications")}</Typography>
               </Box>
               <Button variant="outlined" startIcon={<Add />} onClick={addEmailList}>
@@ -1065,5 +1069,5 @@ export function OrganizationEdit() {
         </CardContent>
       </Card>
     </Container>
-  )
+  );
 }
