@@ -87,7 +87,7 @@ export function OrganizationEdit() {
   }
 
   // Helper to update nested fields
-  const updateField = (field: keyof Organization, value: any) => {
+  const updateField = (field: keyof Organization, value: unknown) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
     // Clear error for this field
     if (errors[field]) {
@@ -103,7 +103,7 @@ export function OrganizationEdit() {
   const updatePerson = (
     personField: "chairperson" | "intraRightsOwner",
     field: keyof Person,
-    value: any,
+    value: unknown,
   ) => {
     setFormData((prev) => ({
       ...prev,
@@ -119,7 +119,7 @@ export function OrganizationEdit() {
     arrayField: "boardmembers" | "signatureRightsOwners",
     index: number,
     field: keyof Person,
-    value: any,
+    value: unknown,
   ) => {
     setFormData((prev) => {
       const array = [...(prev[arrayField] || [])]
@@ -146,7 +146,7 @@ export function OrganizationEdit() {
   }
 
   // Facility updates
-  const updateFacility = (field: keyof Facility, value: any) => {
+  const updateFacility = (field: keyof Facility, value: unknown) => {
     setFormData((prev) => ({
       ...prev,
       associationFacility: {
@@ -156,7 +156,7 @@ export function OrganizationEdit() {
     }))
   }
 
-  const updateFacilityContactPerson = (field: keyof Person, value: any) => {
+  const updateFacilityContactPerson = (field: keyof Person, value: unknown) => {
     setFormData((prev) => ({
       ...prev,
       associationFacility: {
@@ -451,7 +451,7 @@ export function OrganizationEdit() {
                   })
                 }
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
                 }}
               />
             </Grid>
@@ -470,7 +470,7 @@ export function OrganizationEdit() {
                   })
                 }
                 slotProps={{
-                  inputLabel: { shrink: true }
+                  inputLabel: { shrink: true },
                 }}
               />
             </Grid>
@@ -1069,5 +1069,5 @@ export function OrganizationEdit() {
         </CardContent>
       </Card>
     </Container>
-  );
+  )
 }

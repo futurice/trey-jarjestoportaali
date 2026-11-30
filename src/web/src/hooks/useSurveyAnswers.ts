@@ -1,96 +1,54 @@
-import { useState, useCallback, useEffect } from "react"
+import { useCallback } from "react"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import { SurveyAnswer } from "../models/survey"
 import { SurveyAnswerService } from "../services/surveyAnswerService"
 
 export const usePostSurveyResult = (
-  SurveyAnswerService: SurveyAnswerService | null,
+  surveyAnswerService: SurveyAnswerService | null,
   surveyAnswer: SurveyAnswer,
 ) => {
-  const [surveyResult, setSurveyResult] = useState<SurveyAnswer | null>(null)
-  const [loading, setLoading] = useState(true)
-
   const postSurveyResult = useCallback(async () => {
-    if (!SurveyAnswerService) {
-      setSurveyResult(null)
-      setLoading(false)
-      return
+    if (!surveyAnswerService) {
+      throw new Error("SurveyAnswerService is not available")
     }
+    return await surveyAnswerService.save(surveyAnswer)
+  }, [surveyAnswerService, surveyAnswer])
 
-    try {
-      const survey = await SurveyAnswerService.save(surveyAnswer)
-      setSurveyResult(survey)
-    } catch (error) {
-      setSurveyResult(null)
-    } finally {
-      setLoading(false)
-    }
-  }, [SurveyAnswerService, surveyAnswer])
-
-  useEffect(() => {
-    setLoading(true)
-    postSurveyResult()
-  }, [postSurveyResult])
-
-  return { surveyResult, loading }
+  return useMutation<SurveyAnswer | null>({
+    mutationFn: postSurveyResult,
+  })
 }
 
 export const useGetSurveyResultById = (
-  SurveyAnswerService: SurveyAnswerService | null,
+  surveyAnswerService: SurveyAnswerService | null,
   organizationId: string | undefined,
 ) => {
-  const [surveyResults, setSurveyResults] = useState<SurveyAnswer | null>(null)
-  const [loading, setLoading] = useState(true)
-
   const fetchSurveyResults = useCallback(async () => {
-    if (!SurveyAnswerService || !organizationId) {
-      setSurveyResults(null)
-      setLoading(false)
-      return
+    if (!surveyAnswerService) {
+      throw new Error("SurveyAnswerService is not available")
+    } else if (!organizationId) {
+      throw new Error("Organization ID is not provided")
     }
+    return await surveyAnswerService.getAnswerById(organizationId)
+  }, [surveyAnswerService, organizationId])
 
-    try {
-      const surveyResults = await SurveyAnswerService.getAnswerById(organizationId)
-      setSurveyResults(surveyResults)
-    } catch (error) {
-      setSurveyResults(null)
-    } finally {
-      setLoading(false)
-    }
-  }, [SurveyAnswerService, organizationId])
-
-  useEffect(() => {
-    setLoading(true)
-    fetchSurveyResults()
-  }, [fetchSurveyResults])
-
-  return { surveyResults, loading }
+  return useQuery<SurveyAnswer | null>({
+    queryKey: ["surveyResults", organizationId],
+    queryFn: fetchSurveyResults,
+    enabled: !!organizationId,
+  })
 }
 
-export const useGetSurveyResults = (SurveyAnswerService: SurveyAnswerService | null) => {
-  const [surveyResults, setSurveyResults] = useState<SurveyAnswer[]>([])
-  const [loading, setLoading] = useState(true)
-
+export const useGetSurveyResults = (surveyAnswerService: SurveyAnswerService | null) => {
   const fetchSurveyResults = useCallback(async () => {
-    if (!SurveyAnswerService) {
-      setSurveyResults([])
-      setLoading(false)
-      return
+    if (!surveyAnswerService) {
+      throw new Error("SurveyAnswerService is not available")
     }
+    return await surveyAnswerService.getAnswersByOrg()
+  }, [surveyAnswerService])
 
-    try {
-      const surveyResults = await SurveyAnswerService.getAnswersByOrg()
-      setSurveyResults(surveyResults)
-    } catch (error) {
-      setSurveyResults([])
-    } finally {
-      setLoading(false)
-    }
-  }, [SurveyAnswerService])
-
-  useEffect(() => {
-    setLoading(true)
-    fetchSurveyResults()
-  }, [fetchSurveyResults])
-
-  return { surveyResults, loading }
+  return useQuery<SurveyAnswer[]>({
+    queryKey: ["surveyResults"],
+    queryFn: fetchSurveyResults,
+  })
 }

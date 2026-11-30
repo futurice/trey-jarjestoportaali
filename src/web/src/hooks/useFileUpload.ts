@@ -1,4 +1,5 @@
-import { useState } from "react"
+import { logger } from "@sentry/react"
+import { useMutation } from "@tanstack/react-query"
 import { FileService } from "../services/fileService.ts"
 
 /**
@@ -9,43 +10,43 @@ import { FileService } from "../services/fileService.ts"
  * @returns {string|null} uploadError - Error message if the upload fails.
  * @param fileService
  */
-export const useFileUpload = (fileService: FileService) => {
-  const [isUploading, setIsUploading] = useState(false)
-  const [uploadError, setUploadError] = useState<string | null>(null)
-
+export const useUploadFile = (fileService: FileService) => {
   const uploadFile = async (file: File, fileName?: string) => {
     const formData = new FormData()
     formData.append(fileName ?? file.name, file)
-
-    setIsUploading(true)
-    setUploadError(null)
-
-    try {
-      const response = await fileService.upload(formData)
-      return response
-    } catch (error) {
-      setUploadError("Failed to upload file. Please try again")
-    } finally {
-      setIsUploading(false)
-    }
+    return await fileService.upload(formData)
   }
 
+  return useMutation({
+    mutationFn: async ({ file, fileName }: { file: File; fileName?: string }) => {
+      return await uploadFile(file, fileName)
+    },
+    onError: (error: unknown) => {
+      logger.error("Error uploading file:", {
+        error,
+      })
+    },
+  })
+}
+
+export const useUploadFiles = (fileService: FileService) => {
   const uploadFiles = async (files: File[]) => {
     const formData = new FormData()
     for (const file of files) {
       formData.append(file.name, file)
     }
-    setIsUploading(true)
-    setUploadError(null)
-
-    try {
-      return await fileService.uploadMany(formData)
-    } catch (error) {
-      setUploadError("Failed to upload files. Please try again")
-    } finally {
-      setIsUploading(false)
-    }
+    return await fileService.uploadMany(formData)
   }
 
-  return { isUploading, uploadError, uploadFile, uploadFiles }
+  return useMutation({
+    mutationFn: (files: File[]) => uploadFiles(files),
+    onSuccess: (files) => {
+      return files.data
+    },
+    onError: (error: unknown) => {
+      logger.error("Error uploading file:", {
+        error,
+      })
+    },
+  })
 }

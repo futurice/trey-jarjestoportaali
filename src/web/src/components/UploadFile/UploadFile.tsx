@@ -1,17 +1,20 @@
 import React, { useMemo, useState } from "react"
 import { useAuth } from "../../authentication/AuthContext"
 import { useFileService } from "../../hooks/useFileService"
-import { useFileUpload } from "../../hooks/useFileUpload"
+import { useUploadFile } from "../../hooks/useFileUpload"
 import styles from "./UploadFile.module.css"
 
 const UploadFile = () => {
   const [file, setFile] = useState<File | null>(null)
-
   const { session } = useAuth()
   const sessionJwt = useMemo(() => session?.access_token, [session])
-
   const fileService = useFileService(sessionJwt)
-  const { isUploading, uploadError, uploadFile } = useFileUpload(fileService)
+
+  const {
+    isPending: isUploading,
+    isError: uploadError,
+    mutate: uploadFile,
+  } = useUploadFile(fileService)
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files.length > 0) {
@@ -21,7 +24,7 @@ const UploadFile = () => {
 
   const handleUpload = () => {
     if (file) {
-      uploadFile(file)
+      uploadFile({ file })
     }
   }
 

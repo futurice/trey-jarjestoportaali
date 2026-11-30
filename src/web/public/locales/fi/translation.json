@@ -59,6 +59,7 @@
     "successMessage": "Kiitos palautteestasi!",
     "submit": "Lähetä"
   },
+  "survey_not_found": "Kyselyä ei löytynyt",
   "responses_saved": "Vastaukset tallennettu",
   "responses_saved_to_server": "Vastaukset tallennettu palvelimelle onnistuneesti!",
   "responses_save_failed": "Vastausten tallentaminen palvelimelle epäonnistui. Vastaukset pysyvät kuitenkin tallennettuna paikallisesti laitteellasi.",

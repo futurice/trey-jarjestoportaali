@@ -3,6 +3,7 @@ import toast from "react-hot-toast"
 import { useTranslation } from "react-i18next"
 import { useParams } from "react-router-dom"
 import { CircularProgress, Container, Typography } from "@mui/material"
+import { logger } from "@sentry/react"
 import {
   ClearFilesEvent,
   CompleteEvent,
@@ -43,10 +44,10 @@ export const SurveyPage = () => {
   if (!surveyId) {
     throw new Error("Survey ID is required")
   }
-  const { survey, loading } = useGetSurveyById(surveyService, surveyId)
+  const { data: survey, isLoading, isError } = useGetSurveyById(surveyService, surveyId)
 
   const surveyAnswerService = useSurveyAnswerService(treyUser?.role, sessionJwt, surveyId)
-  const { surveyResults, loading: isLoadingSurveyResults } = useGetSurveyResultById(
+  const { data: surveyResults, isLoading: isLoadingSurveyResults } = useGetSurveyResultById(
     surveyAnswerService,
     treyUser?.organizationId ?? treyUser?.id,
   )
@@ -77,13 +78,21 @@ export const SurveyPage = () => {
   }, [storageItemKey, surveyId])
 
   useEffect(() => {
-    if (loading || isLoadingSurveyResults) return
+    if (isLoading || isLoadingSurveyResults) return
+    if (isError) {
+      logger.error("Failed to load survey or survey results", {
+        surveyId,
+        surveyError: isError,
+        surveyResultsError: isLoadingSurveyResults,
+      })
+      return
+    }
     const cachedData = getCachedData()
     let cachedAnswerJson = null
     try {
       cachedAnswerJson = cachedData ? JSON.parse(cachedData.answerJson) : null
     } catch (e) {
-      console.warn("Failed to parse cached survey answer JSON", e)
+      logger.error("Failed to parse cached survey answer JSON", { error: e })
     }
     if (surveyResults?.answerJson) {
       setSurveyAnswerData(surveyResults)
@@ -91,7 +100,9 @@ export const SurveyPage = () => {
       try {
         serverData = JSON.parse(surveyResults.answerJson)
       } catch (e) {
-        console.error("Failed to parse survey answer JSON from server", e)
+        logger.error("Failed to parse survey answer JSON from server", {
+          error: e,
+        })
       }
 
       const serverUpdatedAt = surveyResults.updatedAt
@@ -109,7 +120,15 @@ export const SurveyPage = () => {
       // no server data yet, but we have a local cache
       setSurveyAnswers(cachedAnswerJson)
     }
-  }, [getCachedData, isLoadingSurveyResults, loading, storageItemKey, surveyId, surveyResults])
+  }, [
+    getCachedData,
+    isLoadingSurveyResults,
+    isLoading,
+    storageItemKey,
+    surveyId,
+    surveyResults,
+    isError,
+  ])
 
   // Hack to change the loading and completing survey messages
   useEffect(() => {
@@ -256,7 +275,7 @@ export const SurveyPage = () => {
         return "error"
       }
     },
-    [fileService, treyUser?.id, treyUser?.organizationId],
+    [fileService, treyUser],
   )
 
   const clearFilesEvent = useCallback(
@@ -354,10 +373,20 @@ export const SurveyPage = () => {
     return () => clearInterval(interval)
   }, [saveSurveyData, surveyModel])
 
-  if (loading || isLoadingSurveyResults) {
+  if (isLoading || isLoadingSurveyResults) {
     return (
       <Container>
         <CircularProgress />
+      </Container>
+    )
+  }
+
+  if (isError) {
+    return (
+      <Container>
+        <Typography variant="h6" color="error">
+          {t("survey_not_found")}
+        </Typography>
       </Container>
     )
   }

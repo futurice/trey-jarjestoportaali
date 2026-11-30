@@ -1,61 +1,32 @@
-import { useState, useEffect, useCallback } from "react"
+import { useCallback } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { Survey } from "../models/survey"
 import { SurveyService } from "../services/surveyService"
 
 export const useSurveys = (surveyService: SurveyService | null) => {
-  const [surveys, setSurveys] = useState<Survey[]>([])
-  const [loading, setLoading] = useState(true)
-
   const fetchSurveys = useCallback(async () => {
     if (!surveyService) {
-      setSurveys([])
-      setLoading(false)
-      return
+      return []
     }
-
-    try {
-      const surveyList = await surveyService.getList()
-      setSurveys(surveyList)
-    } catch (error) {
-      setSurveys([])
-    } finally {
-      setLoading(false)
-    }
+    return await surveyService.getList()
   }, [surveyService])
 
-  useEffect(() => {
-    setLoading(true)
-    fetchSurveys()
-  }, [fetchSurveys])
-
-  return { surveys, loading }
+  return useQuery<Survey[]>({
+    queryKey: ["surveys"],
+    queryFn: fetchSurveys,
+  })
 }
 
-export const useGetSurveyById = (SurveyService: SurveyService | null, surveyId: string) => {
-  const [survey, setSurvey] = useState<Survey | null>(null)
-  const [loading, setLoading] = useState(true)
-
+export const useGetSurveyById = (surveyService: SurveyService | null, surveyId: string) => {
   const fetchSurvey = useCallback(async () => {
-    if (!SurveyService) {
-      setSurvey(null)
-      setLoading(false)
-      return
+    if (!surveyService) {
+      return null
     }
+    return await surveyService.get(surveyId)
+  }, [surveyService, surveyId])
 
-    try {
-      const survey = await SurveyService.get(surveyId)
-      setSurvey(survey)
-    } catch (error) {
-      setSurvey(null)
-    } finally {
-      setLoading(false)
-    }
-  }, [SurveyService, surveyId])
-
-  useEffect(() => {
-    setLoading(true)
-    fetchSurvey()
-  }, [fetchSurvey])
-
-  return { survey, loading }
+  return useQuery<Survey | null>({
+    queryKey: ["surveys", surveyId],
+    queryFn: fetchSurvey,
+  })
 }

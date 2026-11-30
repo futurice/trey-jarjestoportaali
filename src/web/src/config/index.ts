@@ -15,6 +15,9 @@ export interface SupabaseConfig {
 
 export interface SentryConfig {
   dsn: string
+  org: string
+  project: string
+  authToken: string
 }
 
 export interface AppConfig {
@@ -39,6 +42,9 @@ const config: AppConfig = {
   },
   sentry: {
     dsn: import.meta.env.VITE_SENTRY_DSN || "",
+    org: import.meta.env.VITE_SENTRY_ORG || "",
+    project: import.meta.env.VITE_SENTRY_PROJECT || "",
+    authToken: import.meta.env.VITE_SENTRY_AUTH_TOKEN || "",
   },
 }
 

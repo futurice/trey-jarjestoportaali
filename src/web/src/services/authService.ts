@@ -15,12 +15,7 @@ export const authorizeUser = async (username: string, password: string) => {
   })
 
   if (!response.ok) {
-    let errorDetails = ""
-    try {
-      errorDetails = await response.text()
-    } catch {
-      errorDetails = response.statusText
-    }
+    const errorDetails = (await response.text()) ?? response.statusText
     const error = new Error(
       `Failed to authorize user: HTTP ${response.status} - ${errorDetails}`,
     ) as AuthResponseError

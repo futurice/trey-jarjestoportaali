@@ -59,6 +59,7 @@
     "successMessage": "Thank you for your feedback!",
     "submit": "Send"
   },
+  "survey_not_found": "Survey not found",
   "responses_saved": "Responses saved",
   "responses_saved_to_server": "Responses saved to the server successfully!",
   "responses_save_failed": "Failed to save responses to the server. The responses are still saved locally.",

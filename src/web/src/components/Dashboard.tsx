@@ -21,7 +21,7 @@ const Dashboard = () => {
 
   const sessionJwt = useMemo(() => session?.access_token, [session])
   const surveyService = useSurveyService(treyUser?.role, sessionJwt)
-  const { surveys, loading } = useSurveys(surveyService)
+  const { data: surveys, isLoading, isError } = useSurveys(surveyService)
 
   // Get the current language code and map it to SurveyLanguage
   const currentLanguage = useMemo(() => {
@@ -38,9 +38,9 @@ const Dashboard = () => {
         <Typography variant="h6" gutterBottom>
           {t("dashboard.availableSurveys")}
         </Typography>
-        {loading ? (
+        {isLoading ? (
           <Typography>{t("common.loading")}</Typography>
-        ) : surveys?.length === 0 ? (
+        ) : surveys?.length === 0 || isError ? (
           <Typography>{t("dashboard.noSurveys")}</Typography>
         ) : (
           <List>

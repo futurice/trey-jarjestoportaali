@@ -148,8 +148,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           throw res
         }
         const supabaseRes = await supabase.auth.setSession({
-          access_token: res.accessToken,
-          refresh_token: res.refreshToken,
+          access_token: res.access_token,
+          refresh_token: res.refresh_token,
         })
         if (supabaseRes.error) {
           toast.error("Error setting session: " + supabaseRes.error.message)

@@ -7,13 +7,12 @@ import { ResetPassword } from "./components/Authentication/ResetPassword.tsx"
 import Dashboard from "./components/Dashboard"
 import { ErrorWrapper, NoOrganization } from "./components/Error/Error.tsx"
 import { Layout } from "./components/Layout/Layout"
-import MyFiles from "./components/MyFiles"
+import { OrganizationEdit } from "./components/Organization/OrganizationEdit.tsx"
 import { OrganizationsList } from "./components/Organization/OrganizationList.tsx"
 import { OrganizationPage } from "./components/Organization/OrganizationPage.tsx"
 import { Registration } from "./components/Registration/Registration.tsx"
 import { SurveyPage } from "./components/Survey/Survey.tsx"
 import { ChangePassword } from "./components/UserSettings/ChangePassword.tsx"
-import { OrganizationEdit } from "./components/Organization/OrganizationEdit.tsx"
 
 const approvedRoles = [Roles.ORGANISATION, Roles.TREY_BOARD, Roles.ADMIN]
 
@@ -32,16 +31,6 @@ const App = () => {
           }
         />
 
-        <Route
-          path="/my-files"
-          element={
-            <Authenticated requiredRoles={approvedRoles} redirectUrl={"/registration"}>
-              <Layout>
-                <MyFiles />
-              </Layout>
-            </Authenticated>
-          }
-        />
         <Route
           path="/survey/:surveyId"
           element={
